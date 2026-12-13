@@ -1,0 +1,118 @@
+.cat-card {
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--color-pink-soft);
+  border-radius: 24px;
+  background-color: var(--color-white);
+  box-shadow: 0 6px 24px rgba(73, 55, 64, 0.04);
+}
+
+.cat-card-image {
+  position: relative;
+}
+
+.cat-card-image .cat-image > img,
+.cat-card-image .cat-image-fallback {
+  height: 235px;
+}
+
+.cat-card-heart {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--color-pink-soft);
+  border-radius: 50%;
+  background-color: var(--color-white);
+  cursor: pointer;
+}
+
+.cat-card-heart svg {
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: var(--color-text);
+  stroke-width: 1.8;
+  stroke-linejoin: round;
+}
+
+.cat-card-heart[aria-pressed="true"] svg {
+  fill: var(--color-pink);
+}
+
+.cat-card-heart:disabled {
+  cursor: wait;
+  opacity: 0.6;
+}
+
+.cat-card-content {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 20px;
+}
+
+.cat-card-content h2 {
+  font-size: 1.375rem;
+  font-weight: 900;
+}
+
+.cat-card-traits {
+  font-size: 0.875rem;
+}
+
+.cat-card-breed {
+  min-height: 24px;
+  overflow-wrap: anywhere;
+  font-size: 0.875rem;
+}
+
+.cat-card-profile {
+  width: 100%;
+  min-height: 42px;
+  margin-top: 8px;
+  padding: 8px 16px;
+}
+
+.cat-card-error {
+  padding: 10px;
+  border-radius: 10px;
+  background-color: var(--color-pink-soft);
+  font-size: 0.8125rem;
+}
+
+@media (max-width: 599px) {
+  .cat-card-image .cat-image > img,
+  .cat-card-image .cat-image-fallback {
+    height: 220px;
+  }
+}
+
+.cat-card-status,
+.cat-card-date {
+  font-size: 0.75rem;
+}
+
+.cat-card-status {
+  align-self: flex-start;
+  padding: 3px 9px;
+  border-radius: 12px;
+  background-color: var(--color-pink-soft);
+}
+
+.cat-card-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+}
+
+@media (max-width: 959px) {
+  .cat-card-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 599px) {
+  .cat-card-grid { grid-template-columns: 1fr; gap: 20px; }
+}

@@ -1,0 +1,734 @@
+{
+  "info": {
+    "name": "KittyHome",
+    "description": "KittyHome: autenticación, CRUD y favoritos. Configurar variables locales y permitir cookies. No exportar credenciales ni cookies. Cats modifica solo el ID temporal creado en la demostración.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000",
+      "type": "string"
+    },
+    {
+      "key": "testName",
+      "value": "Usuario temporal",
+      "type": "string"
+    },
+    {
+      "key": "testEmail",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "testPassword",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "loginEmail",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "loginPassword",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "testUserId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "profileCatId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "temporaryCatId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "temporaryCatName",
+      "value": "Gatito temporal de demostración",
+      "type": "string"
+    },
+    {
+      "key": "catImageUrl",
+      "value": "https://images.pexels.com/photos/39381443/pexels-photo-39381443.jpeg?auto=compress&cs=tinysrgb&w=800",
+      "type": "string"
+    },
+    {
+      "key": "filterName",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "filterSex",
+      "value": "FEMALE",
+      "type": "string"
+    },
+    {
+      "key": "filterMinAge",
+      "value": "0",
+      "type": "string"
+    },
+    {
+      "key": "filterMaxAge",
+      "value": "6",
+      "type": "string"
+    },
+    {
+      "key": "favoriteCatId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "filterBreed",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Register",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "register"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"{{testName}}\",\n  \"email\": \"{{testEmail}}\",\n  \"password\": \"{{testPassword}}\",\n  \"confirmPassword\": \"{{testPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201', function () { pm.response.to.have.status(201); });",
+                  "pm.test('Rol USER obligatorio', function () { pm.expect(pm.response.json().user.role).to.eql('USER'); });",
+                  "if (pm.response.code === 201) pm.collectionVariables.set('testUserId', String(pm.response.json().user.id));",
+                  "pm.test('Datos públicos únicamente', function () {",
+                  "  const body = pm.response.json();",
+                  "  if (body.user) pm.expect(Object.keys(body.user).sort()).to.eql(['email', 'id', 'name', 'role']);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Register - Duplicate email",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "register"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"{{testName}}\",\n  \"email\": \"{{testEmail}}\",\n  \"password\": \"{{testPassword}}\",\n  \"confirmPassword\": \"{{testPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 409', function () { pm.response.to.have.status(409); });",
+                  "pm.test('Datos públicos únicamente', function () {",
+                  "  const body = pm.response.json();",
+                  "  if (body.user) pm.expect(Object.keys(body.user).sort()).to.eql(['email', 'id', 'name', 'role']);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{loginEmail}}\",\n  \"password\": \"{{loginPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Datos públicos únicamente', function () {",
+                  "  const body = pm.response.json();",
+                  "  if (body.user) pm.expect(Object.keys(body.user).sort()).to.eql(['email', 'id', 'name', 'role']);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login - Invalid credentials",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{loginEmail}}\",\n  \"password\": \"incorrecta-de-prueba\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 401', function () { pm.response.to.have.status(401); });",
+                  "pm.test('Datos públicos únicamente', function () {",
+                  "  const body = pm.response.json();",
+                  "  if (body.user) pm.expect(Object.keys(body.user).sort()).to.eql(['email', 'id', 'name', 'role']);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get current user",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "me"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Datos públicos únicamente', function () {",
+                  "  const body = pm.response.json();",
+                  "  if (body.user) pm.expect(Object.keys(body.user).sort()).to.eql(['email', 'id', 'name', 'role']);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Logout",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/logout",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "logout"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Datos públicos únicamente', function () {",
+                  "  const body = pm.response.json();",
+                  "  if (body.user) pm.expect(Object.keys(body.user).sort()).to.eql(['email', 'id', 'name', 'role']);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get current user - Unauthorized",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "me"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 401', function () { pm.response.to.have.status(401); });",
+                  "pm.test('Datos públicos únicamente', function () {",
+                  "  const body = pm.response.json();",
+                  "  if (body.user) pm.expect(Object.keys(body.user).sort()).to.eql(['email', 'id', 'name', 'role']);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Cats",
+      "description": "Ejecutar con sesión. Para CRUD usar ADMIN. Update y Delete se omiten si Create no guardó un ID temporal. No editar ese ID manualmente ni sobrescribirlo en otro ámbito de variables.",
+      "item": [
+        {
+          "name": "List cats",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/cats"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Inventario de disponibles', function () { pm.expect(pm.response.json().cats.every(cat => cat.status === 'AVAILABLE')).to.eql(true); });",
+                  "if (pm.response.code === 200 && !pm.collectionVariables.get('temporaryCatId') && pm.response.json().cats.length) pm.collectionVariables.set('profileCatId', String(pm.response.json().cats[0].id));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List cats - Filters",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/cats?name={{filterName}}&sex={{filterSex}}&minAge={{filterMinAge}}&maxAge={{filterMaxAge}}&breed={{filterBreed}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Inventario filtrado', function () { pm.expect(Array.isArray(pm.response.json().cats)).to.eql(true); });"
+                ]
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const filters = [[\"name\", \"filterName\"], [\"sex\", \"filterSex\"], [\"minAge\", \"filterMinAge\"], [\"maxAge\", \"filterMaxAge\"], [\"breed\", \"filterBreed\"]];",
+                  "for (const [key, variable] of filters) {",
+                  "  const value = String(pm.variables.get(variable) ?? \"\").trim();",
+                  "  pm.request.url.query.remove(key);",
+                  "  if (value !== \"\") pm.request.url.query.add({ key, value });",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get cat",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/cats/{{profileCatId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Perfil identificado', function () { pm.expect(String(pm.response.json().cat.id)).to.eql(String(pm.collectionVariables.get('profileCatId'))); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create cat",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/cats",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"{{temporaryCatName}}\",\n  \"age\": 4,\n  \"sex\": \"FEMALE\",\n  \"breed\": \"común europeo\",\n  \"color\": \"tricolor\",\n  \"description\": \"Gatito ficticio temporal para demostrar el CRUD.\",\n  \"personality\": \"Curiosa y juguetona.\",\n  \"image_url\": \"{{catImageUrl}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.collectionVariables.get('temporaryCatId')) pm.execution.skipRequest();"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201', function () { pm.response.to.have.status(201); });",
+                  "if (pm.response.code === 201) {",
+                  "  pm.collectionVariables.set('temporaryCatId', String(pm.response.json().cat.id));",
+                  "  pm.collectionVariables.set('profileCatId', String(pm.response.json().cat.id));",
+                  "}",
+                  "pm.test('Estado predeterminado AVAILABLE', function () { pm.expect(pm.response.json().cat.status).to.eql('AVAILABLE'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Update cat",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/cats/{{temporaryCatId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"{{temporaryCatName}}\",\n  \"age\": 14,\n  \"sex\": \"FEMALE\",\n  \"breed\": \"común europeo\",\n  \"color\": \"tricolor\",\n  \"description\": \"Gatito ficticio temporal para demostrar el CRUD.\",\n  \"personality\": \"Curiosa y juguetona.\",\n  \"image_url\": \"{{catImageUrl}}\",\n  \"status\": \"ADOPTED\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const temporaryId = pm.collectionVariables.get('temporaryCatId');",
+                  "if (!temporaryId || !/^[1-9][0-9]*$/.test(temporaryId)) pm.execution.skipRequest();",
+                  "pm.variables.set('temporaryCatId', temporaryId);"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Temporal adoptado', function () { pm.expect(pm.response.json().cat.status).to.eql('ADOPTED'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Delete cat",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/api/cats/{{temporaryCatId}}"
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const temporaryId = pm.collectionVariables.get('temporaryCatId');",
+                  "if (!temporaryId || !/^[1-9][0-9]*$/.test(temporaryId)) pm.execution.skipRequest();",
+                  "pm.variables.set('temporaryCatId', temporaryId);"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 204', function () { pm.response.to.have.status(204); });",
+                  "pm.test('Sin cuerpo', function () { pm.expect(pm.response.text()).to.eql(''); });",
+                  "if (pm.response.code === 204) {",
+                  "  pm.collectionVariables.set('temporaryCatId', '');",
+                  "  pm.collectionVariables.set('profileCatId', '');",
+                  "}"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Favorites",
+      "description": "Sesión USER o ADMIN. Configurar favoriteCatId con el ID de un gato. POST usa un número JSON; DELETE utiliza el ID del gato, no el ID del favorito.",
+      "item": [
+        {
+          "name": "List favorites",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/favorites"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Arreglo de favoritos', function () { pm.expect(Array.isArray(pm.response.json().favorites)).to.eql(true); });",
+                  "pm.test('Estructura y fechas separadas', function () {",
+                  "  pm.response.json().favorites.forEach(function (favorite) {",
+                  "    pm.expect(Object.keys(favorite).sort()).to.eql(['added_at', 'cat', 'id']);",
+                  "    pm.expect(typeof favorite.cat.id).to.eql('number');",
+                  "    pm.expect(Boolean(favorite.added_at && favorite.cat.created_at)).to.eql(true);",
+                  "  });",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Add favorite",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/favorites",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"catId\": {{favoriteCatId}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const catId = String(pm.variables.get('favoriteCatId') || '');",
+                  "if (!/^[1-9][0-9]*$/.test(catId) || Number(catId) > 2147483647) pm.execution.skipRequest();"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201', function () { pm.response.to.have.status(201); });",
+                  "pm.test('Gatito correcto', function () { pm.expect(pm.response.json().favorite.cat.id).to.eql(Number(pm.variables.get('favoriteCatId'))); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Delete favorite",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/api/favorites/{{favoriteCatId}}"
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const catId = String(pm.variables.get('favoriteCatId') || '');",
+                  "if (!/^[1-9][0-9]*$/.test(catId) || Number(catId) > 2147483647) pm.execution.skipRequest();"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 204', function () { pm.response.to.have.status(204); });",
+                  "pm.test('Sin cuerpo', function () { pm.expect(pm.response.text()).to.eql(''); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Preferences",
+      "item": [
+        {
+          "name": "Get preferences",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/preferences",
+            "description": "Consulta las preferencias del usuario de la sesión. No modifica datos."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Preferencias del usuario autenticado\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(pm.response.json()).to.have.property(\"preferences\");",
+                  "  pm.expect(pm.response.json().preferences).to.have.all.keys(\"preferred_sex\", \"min_age\", \"max_age\", \"preferred_breed\", \"updated_at\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

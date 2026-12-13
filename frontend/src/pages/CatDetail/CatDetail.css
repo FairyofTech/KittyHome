@@ -1,0 +1,117 @@
+.cat-detail {
+  padding-top: 28px;
+  padding-bottom: 32px;
+  scroll-margin-top: var(--header-scroll-offset);
+}
+
+.cat-detail-back {
+  display: inline-block;
+  margin-bottom: 24px;
+  font-weight: 800;
+  text-underline-offset: 4px;
+}
+
+.cat-detail-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: start;
+  gap: 36px;
+  margin-bottom: 24px;
+}
+
+.cat-detail-photo {
+  overflow: hidden;
+  border-radius: 24px;
+  box-shadow: var(--shadow-soft);
+}
+
+.cat-detail-photo .cat-image > img,
+.cat-detail-photo .cat-image-fallback {
+  height: 460px;
+}
+
+.cat-detail-info {
+  display: grid;
+  gap: 18px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.cat-detail-info h1 {
+  font-size: clamp(2rem, 4vw, 2.75rem);
+  font-weight: 900;
+  line-height: 1.15;
+}
+
+.cat-detail-status {
+  justify-self: start;
+  padding: 5px 12px;
+  border-radius: 20px;
+  background-color: var(--color-pink-soft);
+  font-size: 0.8125rem;
+  font-weight: 800;
+}
+
+.cat-detail-traits {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin: 0;
+  padding: 20px;
+  border-radius: 18px;
+  background-color: var(--color-white);
+}
+
+.cat-detail-traits dt {
+  font-size: 0.75rem;
+  font-weight: 800;
+}
+
+.cat-detail-traits dd {
+  margin: 2px 0 0;
+  font-size: 0.9375rem;
+}
+
+.cat-detail-info h2 {
+  margin-bottom: 6px;
+  font-size: 1.125rem;
+}
+
+.cat-detail-info section p {
+  white-space: pre-line;
+}
+
+.cat-detail-favorite {
+  justify-self: start;
+}
+
+.cat-detail-note {
+  font-size: 0.8125rem;
+}
+
+.cat-detail-error,
+.cat-detail-feedback {
+  display: grid;
+  justify-items: start;
+  gap: 16px;
+  padding: 24px;
+  border-radius: 18px;
+  background-color: var(--color-pink-soft);
+}
+
+.cat-detail-feedback h1 {
+  font-size: 1.5rem;
+}
+
+@media (max-width: 959px) {
+  .cat-detail-layout { gap: 24px; }
+  .cat-detail-photo .cat-image > img,
+  .cat-detail-photo .cat-image-fallback { height: 380px; }
+}
+
+@media (max-width: 679px) {
+  .cat-detail-layout { grid-template-columns: 1fr; }
+  .cat-detail-photo .cat-image > img,
+  .cat-detail-photo .cat-image-fallback { height: 300px; }
+  .cat-detail-favorite { width: 100%; }
+}
