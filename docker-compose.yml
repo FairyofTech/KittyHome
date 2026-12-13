@@ -1,4 +1,4 @@
-﻿name: kittyhome
+name: kittyhome
 
 services:
   postgres:
@@ -26,6 +26,7 @@ services:
       - "127.0.0.1:8080:80"
     volumes:
       - pgadmin_data:/var/lib/pgadmin
+      - ./database/servers.json:/pgadmin4/servers.json:ro
     depends_on:
       postgres:
         condition: service_healthy

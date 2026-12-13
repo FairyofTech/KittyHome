@@ -66,13 +66,27 @@ Los comandos siguientes utilizan **PowerShell en Windows**. En otros sistemas se
 
 ### 1. Configurar las variables de entorno
 
-En una copia nueva:
+En una copia nueva, ejecutá cada comando **desde la raíz del proyecto** y comprobá su resultado antes de continuar.
+
+Copiá el ejemplo de configuración de Docker:
 
 ```powershell
 Copy-Item .env.example .env
+```
+
+Copiá el ejemplo del backend:
+
+```powershell
 Copy-Item backend/.env.example backend/.env
+```
+
+Copiá el ejemplo del frontend:
+
+```powershell
 Copy-Item frontend/.env.example frontend/.env
 ```
+
+Guardá los archivos .env como **UTF-8 sin BOM** para que las variables se lean correctamente. El .editorconfig del proyecto establece esa codificación en los editores compatibles, sin cambiar las reglas de formato.
 
 Editá los archivos locales antes de continuar:
 
@@ -80,9 +94,9 @@ Editá los archivos locales antes de continuar:
 
 | Variable | Descripción | Ejemplo |
 |---|---|---|
-| POSTGRES_USER | Usuario de PostgreSQL que crea Docker Compose. | kittyhome_demo |
+| POSTGRES_USER | Usuario de PostgreSQL que crea Docker Compose. | kittyhome_local |
 | POSTGRES_PASSWORD | Contraseña de ese usuario de PostgreSQL. | EjemploPostgres123! |
-| PGADMIN_DEFAULT_EMAIL | Correo válido para ingresar a pgAdmin. | pgadmin@example.com |
+| PGADMIN_DEFAULT_EMAIL | Correo válido para ingresar a pgAdmin; no usar dominios reservados como .local. | pgadmin@example.com |
 | PGADMIN_DEFAULT_PASSWORD | Contraseña de acceso a pgAdmin. | EjemploPgAdmin123! |
 
 #### Archivo backend/.env
@@ -93,7 +107,7 @@ Editá los archivos locales antes de continuar:
 | DB_HOST | Dirección de PostgreSQL desde el backend local. | 127.0.0.1 |
 | DB_PORT | Puerto de PostgreSQL publicado por Docker. | 5432 |
 | DB_NAME | Nombre de la base definida en Docker Compose. | kittyhome_db |
-| DB_USER | Mismo usuario que POSTGRES_USER en el archivo raíz. | kittyhome_demo |
+| DB_USER | Mismo usuario que POSTGRES_USER en el archivo raíz. | kittyhome_local |
 | DB_PASSWORD | Misma contraseña que POSTGRES_PASSWORD en el archivo raíz. | EjemploPostgres123! |
 | FRONTEND_URL | Origen permitido por CORS para el frontend. | http://localhost:5173 |
 | ADMIN_NAME | Nombre del administrador inicial de KittyHome. | Administrador de ejemplo |
@@ -116,23 +130,49 @@ Editá los archivos locales antes de continuar:
 
 ### 2. Iniciar PostgreSQL y pgAdmin
 
-Desde la raíz:
+Desde la raíz, validá la configuración:
 
 ```powershell
 docker compose config --quiet
+```
+
+En esa misma carpeta, iniciá únicamente PostgreSQL y pgAdmin:
+
+```powershell
 docker compose up -d postgres pgadmin
+```
+
+Comprobá el estado de ambos servicios:
+
+```powershell
 docker compose ps
 ```
 
 Esperá a que postgres aparezca como **healthy**. Los datos se conservan en volúmenes exclusivos del proyecto.
 
+En la primera inicialización de pgAdmin aparecerá automáticamente **KittyHome PostgreSQL**. pgAdmin puede tardar un poco en cargar durante su primer inicio.
+
+La conexión se define en database/servers.json, sin contraseñas. Su Username predeterminado es kittyhome_local, igual que en .env.example. Si elegís otro POSTGRES_USER en .env, actualizá también Username en ese JSON antes de inicializar pgAdmin; el archivo no sustituye variables de entorno.
+
+El registro automático ocurre solo al crear la configuración de pgAdmin por primera vez. Si ya estaba inicializado, utilizá una importación única con la [herramienta oficial](https://www.pgadmin.org/docs/pgadmin4/9.19/import_export_servers.html), sin reemplazar los servidores existentes.
+
 ### 3. Crear las tablas y cargar los doce gatitos
 
-Desde la raíz, ejecutá cada comando y comprobá que termine correctamente:
+Desde la raíz, copiá el script de creación de tablas al contenedor:
 
 ```powershell
 docker compose cp database/init.sql postgres:/tmp/kittyhome-init.sql
+```
+
+Copiá el script de los doce gatitos:
+
+```powershell
 docker compose cp database/seed.sql postgres:/tmp/kittyhome-seed.sql
+```
+
+Ejecutá ambos scripts en PostgreSQL y comprobá que el comando termine correctamente:
+
+```powershell
 docker compose exec -T postgres sh -c 'psql -U "$POSTGRES_USER" -d kittyhome_db -v ON_ERROR_STOP=1 --single-transaction -f /tmp/kittyhome-init.sql -f /tmp/kittyhome-seed.sql'
 ```
 
@@ -142,11 +182,21 @@ La inicialización es manual tanto en una instalación nueva como con una base e
 
 ### 4. Instalar el backend y crear el administrador
 
-Desde la raíz:
+En la terminal actual, entrá al backend desde la raíz:
 
 ```powershell
 cd backend
+```
+
+Dentro de backend/, instalá las dependencias del archivo de bloqueo:
+
+```powershell
 npm.cmd ci
+```
+
+Sin cambiar de carpeta, creá el administrador:
+
+```powershell
 npm.cmd run seed:admin
 ```
 
@@ -154,7 +204,7 @@ El comando usa las variables ADMIN_* y guarda la contraseña hasheada. Si el adm
 
 ### 5. Ejecutar el backend
 
-En esa misma terminal:
+En esa misma terminal, dentro de backend/, iniciá el servidor:
 
 ```powershell
 npm.cmd run dev
@@ -164,11 +214,21 @@ Dejá la terminal abierta. También está disponible npm.cmd start para ejecutar
 
 ### 6. Instalar y ejecutar el frontend
 
-En otra terminal, desde la raíz:
+**Abrí una terminal nueva** en la raíz del proyecto; dejá el backend ejecutándose en la anterior. Entrá al frontend:
 
 ```powershell
 cd frontend
+```
+
+Dentro de frontend/, instalá sus dependencias:
+
+```powershell
 npm.cmd ci
+```
+
+En esa misma carpeta y terminal, iniciá Vite:
+
+```powershell
 npm.cmd run dev
 ```
 
@@ -187,7 +247,7 @@ Las sesiones se almacenan en memoria: vencen tras una hora de inactividad y se p
 
 Usá **localhost:5173**, no 127.0.0.1:5173, para mantener compatibles las cookies de sesión y CORS con el backend.
 
-En pgAdmin, ingresá con las credenciales PGADMIN_DEFAULT_* y registrá una conexión con host **postgres**, puerto **5432**, base **kittyhome_db** y las credenciales POSTGRES_USER/POSTGRES_PASSWORD. Las tablas aparecen en Databases → kittyhome_db → Schemas → public → Tables.
+En pgAdmin, iniciá sesión con las credenciales PGADMIN_DEFAULT_*. Abrí **Servers → KittyHome PostgreSQL** e ingresá únicamente la contraseña POSTGRES_PASSWORD para conectarte a PostgreSQL; es distinta de la de acceso a pgAdmin. El host postgres, el puerto interno 5432 y la base kittyhome_db ya están configurados. Las tablas aparecen en Databases → kittyhome_db → Schemas → public → Tables.
 
 ## API REST
 
