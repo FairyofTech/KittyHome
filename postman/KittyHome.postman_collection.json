@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "KittyHome",
-    "description": "KittyHome: autenticación, CRUD y favoritos. Configurar variables locales y permitir cookies. No exportar credenciales ni cookies. Cats modifica solo el ID temporal creado en la demostración.",
+    "description": "KittyHome: 17 solicitudes de autenticación, CRUD, favoritos y preferencias. Incluye una cuenta ficticia reutilizable. Seguir el orden del README; usar credenciales ADMIN propias solo para el CRUD. No exportar credenciales reales ni cookies. Update y Delete usan únicamente el ID temporal recibido de Create cat.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
@@ -12,27 +12,27 @@
     },
     {
       "key": "testName",
-      "value": "Usuario temporal",
+      "value": "Usuario de prueba KittyHome",
       "type": "string"
     },
     {
       "key": "testEmail",
-      "value": "",
+      "value": "profesor.kittyhome@example.com",
       "type": "string"
     },
     {
       "key": "testPassword",
-      "value": "",
+      "value": "KittyHomeDemo123!",
       "type": "string"
     },
     {
       "key": "loginEmail",
-      "value": "",
+      "value": "profesor.kittyhome@example.com",
       "type": "string"
     },
     {
       "key": "loginPassword",
-      "value": "",
+      "value": "KittyHomeDemo123!",
       "type": "string"
     },
     {
@@ -52,7 +52,7 @@
     },
     {
       "key": "temporaryCatName",
-      "value": "Gatito temporal de demostración",
+      "value": "Pelusita",
       "type": "string"
     },
     {
@@ -62,7 +62,7 @@
     },
     {
       "key": "filterName",
-      "value": "",
+      "value": "Luna",
       "type": "string"
     },
     {
@@ -87,7 +87,7 @@
     },
     {
       "key": "filterBreed",
-      "value": "",
+      "value": "persa",
       "type": "string"
     }
   ],
@@ -124,7 +124,8 @@
                   "language": "json"
                 }
               }
-            }
+            },
+            "description": "Usa los datos ficticios de testName, testEmail y testPassword. Una repetición conserva la cuenta existente (409); no cambia su contraseña."
           },
           "event": [
             {
@@ -132,13 +133,14 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('HTTP 201', function () { pm.response.to.have.status(201); });",
-                  "pm.test('Rol USER obligatorio', function () { pm.expect(pm.response.json().user.role).to.eql('USER'); });",
-                  "if (pm.response.code === 201) pm.collectionVariables.set('testUserId', String(pm.response.json().user.id));",
-                  "pm.test('Datos públicos únicamente', function () {",
-                  "  const body = pm.response.json();",
-                  "  if (body.user) pm.expect(Object.keys(body.user).sort()).to.eql(['email', 'id', 'name', 'role']);",
-                  "});"
+                  "pm.test('Cuenta creada o correo ya registrado', function () { pm.expect(pm.response.code).to.be.oneOf([201, 409]); });",
+                  "if (pm.response.code === 201) {",
+                  "  const user = pm.response.json().user;",
+                  "  pm.collectionVariables.set('testUserId', String(user.id));",
+                  "  pm.test('Rol USER obligatorio', function () { pm.expect(user.role).to.eql('USER'); });",
+                  "  pm.test('Datos públicos únicamente', function () { pm.expect(Object.keys(user).sort()).to.eql(['email', 'id', 'name', 'role']); });",
+                  "}",
+                  "if (pm.response.code === 409) pm.test('Correo existente', function () { pm.expect(pm.response.json().message).to.eql('El correo ya está registrado.'); });"
                 ]
               }
             }
@@ -232,7 +234,13 @@
                   "pm.test('Datos públicos únicamente', function () {",
                   "  const body = pm.response.json();",
                   "  if (body.user) pm.expect(Object.keys(body.user).sort()).to.eql(['email', 'id', 'name', 'role']);",
-                  "});"
+                  "});",
+                  "if (pm.response.code === 200) {",
+                  "  const user = pm.response.json().user;",
+                  "  if (user.email === String(pm.variables.get('testEmail')).trim().toLowerCase()) {",
+                  "    pm.collectionVariables.set('testUserId', String(user.id));",
+                  "  }",
+                  "}"
                 ]
               }
             }
@@ -384,7 +392,8 @@
             }
           ]
         }
-      ]
+      ],
+      "description": "Cuenta de ejemplo ficticia y reutilizable: ejecutar Register, Register - Duplicate email y Login. Register admite 409 si la cuenta ya existe. testUserId se obtiene del registro o del login del usuario de prueba. Reservar Logout y Get current user - Unauthorized para el final."
     },
     {
       "name": "Cats",
@@ -395,7 +404,8 @@
           "request": {
             "method": "GET",
             "header": [],
-            "url": "{{baseUrl}}/api/cats"
+            "url": "{{baseUrl}}/api/cats",
+            "description": "Obtiene el inventario y selecciona automáticamente un gato disponible para favoriteCatId y profileCatId. No reemplaza el perfil del gato temporal mientras exista temporaryCatId."
           },
           "event": [
             {
@@ -405,7 +415,11 @@
                 "exec": [
                   "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
                   "pm.test('Inventario de disponibles', function () { pm.expect(pm.response.json().cats.every(cat => cat.status === 'AVAILABLE')).to.eql(true); });",
-                  "if (pm.response.code === 200 && !pm.collectionVariables.get('temporaryCatId') && pm.response.json().cats.length) pm.collectionVariables.set('profileCatId', String(pm.response.json().cats[0].id));"
+                  "if (pm.response.code === 200) {",
+                  "  const cat = pm.response.json().cats.find(cat => cat.status === 'AVAILABLE');",
+                  "  pm.collectionVariables.set('favoriteCatId', cat ? String(cat.id) : '');",
+                  "  if (!pm.collectionVariables.get('temporaryCatId')) pm.collectionVariables.set('profileCatId', cat ? String(cat.id) : '');",
+                  "}"
                 ]
               }
             }
@@ -596,7 +610,7 @@
     },
     {
       "name": "Favorites",
-      "description": "Sesión USER o ADMIN. Configurar favoriteCatId con el ID de un gato. POST usa un número JSON; DELETE utiliza el ID del gato, no el ID del favorito.",
+      "description": "Sesión USER o ADMIN. Ejecutar List cats primero para seleccionar automáticamente favoriteCatId entre los gatos disponibles. Add permite repetir un favorito existente (409); Delete permite repetir una eliminación (404). Un gato adoptado sigue siendo un error al agregar. Se utiliza el ID del gato, no el del favorito.",
       "item": [
         {
           "name": "List favorites",
@@ -662,8 +676,9 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('HTTP 201', function () { pm.response.to.have.status(201); });",
-                  "pm.test('Gatito correcto', function () { pm.expect(pm.response.json().favorite.cat.id).to.eql(Number(pm.variables.get('favoriteCatId'))); });"
+                  "pm.test('Favorito creado o ya guardado', function () { pm.expect(pm.response.code).to.be.oneOf([201, 409]); });",
+                  "if (pm.response.code === 201) pm.test('Gatito correcto', function () { pm.expect(pm.response.json().favorite.cat.id).to.eql(Number(pm.variables.get('favoriteCatId'))); });",
+                  "if (pm.response.code === 409) pm.test('Favorito ya existente', function () { pm.expect(pm.response.json().message).to.eql('El gatito ya está en tus favoritos.'); });"
                 ]
               }
             }
@@ -692,8 +707,9 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('HTTP 204', function () { pm.response.to.have.status(204); });",
-                  "pm.test('Sin cuerpo', function () { pm.expect(pm.response.text()).to.eql(''); });"
+                  "pm.test('Favorito eliminado o ya inexistente', function () { pm.expect(pm.response.code).to.be.oneOf([204, 404]); });",
+                  "if (pm.response.code === 204) pm.test('Sin cuerpo', function () { pm.expect(pm.response.text()).to.eql(''); });",
+                  "if (pm.response.code === 404) pm.test('Favorito inexistente', function () { pm.expect(pm.response.json().message).to.eql('Favorito no encontrado para este usuario.'); });"
                 ]
               }
             }

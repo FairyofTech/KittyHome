@@ -273,11 +273,17 @@ Rutas auxiliares públicas: **GET /** confirma que Express funciona; **GET /heal
 
 ## Postman
 
-Importá [postman/KittyHome.postman_collection.json](postman/KittyHome.postman_collection.json) mediante **Import**. La colección contiene 17 solicitudes.
+Importá [postman/KittyHome.postman_collection.json](postman/KittyHome.postman_collection.json) mediante **Import**. Conserva 17 solicitudes y baseUrl=http://localhost:3000. La cuenta incluida es ficticia: loginEmail/loginPassword coinciden con testEmail/testPassword.
 
-Conservá baseUrl=http://localhost:3000 y completá tus credenciales en las variables locales loginEmail y loginPassword. Ejecutá Login: Postman conserva la cookie para las solicitudes protegidas. Para registrar una cuenta, completá testName, testEmail y testPassword.
+1. **Usuario de prueba:** ejecutá Register → Register - Duplicate email → Login → Get current user. Podés comprobar Login - Invalid credentials; no cierra la sesión existente.
+2. **Inventario:** ejecutá List cats → List cats - Filters → Get cat. List cats completa favoriteCatId y profileCatId con un gato disponible; los filtros de ejemplo buscan a Luna.
+3. **Favoritos y gustos:** Add favorite → List favorites → Get preferences → Delete favorite → Get preferences. Si no hay gatitos disponibles, no se selecciona un ID para agregar favoritos.
+4. **Logout:** dejá Logout → Get current user - Unauthorized para el final de las pruebas con sesión.
+5. **CRUD como ADMIN:** configurá tus credenciales ADMIN propias en loginEmail/loginPassword de un entorno local de Postman y ejecutá Login → Create cat → Update cat → Get cat → Delete cat → Logout. Create cat registra a Pelusita y guarda temporaryCatId automáticamente. No asignes ese ID manualmente ni uses los doce gatos originales.
 
-Las operaciones administrativas requieren iniciar sesión como ADMIN. Usá Create cat para crear un gato temporal: su ID se guarda en temporaryCatId y es el utilizado por Update cat y Delete cat. No utilices los doce gatos iniciales para esas pruebas. Para favoritos, completá favoriteCatId; para consultar un perfil, profileCatId. No exportes contraseñas reales ni cookies.
+Las pruebas pueden repetirse: Register acepta 409 si el correo ya existe, Add favorite acepta el 409 específico de favorito duplicado y Delete favorite acepta 404 si ya se quitó. La cuenta existente conserva su contraseña; si cambiás los datos ficticios, mantené sincronizadas las variables testEmail/testPassword y loginEmail/loginPassword. Después del CRUD, el ID temporal se limpia para permitir crear otra Pelusita.
+
+Postman conserva la cookie de sesión automáticamente. Para volver al usuario de prueba, desactivá el entorno ADMIN y ejecutá Login. No exportes credenciales reales ni cookies.
 
 ## Autora
 
