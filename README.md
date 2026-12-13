@@ -288,4 +288,4 @@ Postman conserva la cookie de sesión automáticamente. Para volver al usuario d
 ## Autora
 
 **Iris Bejarano Durán**  
-Proyecto académico de desarrollo web Full-Stack.
+Proyecto académico - Técnico Superior en Desarrollo Full-Stack.
